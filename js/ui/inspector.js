@@ -115,11 +115,11 @@
       if (!l) { F = null; host.append(el('div', { class: 'hint pad', text: '레이어를 선택하면 속성이 여기에 표시됩니다.' })); return; }
       F = Fields();
       const typeName = { text: '텍스트', typo: '타이포', char: '캐릭터 스탠딩', roleicon: '포지션 아이콘', card: '카드', stars: '별 줄', button: '뽑기 버튼', image: '이미지' }[l.type];
-      const lobbyBg = l.role === 'lobbyBg'; // 대기 화면 배경은 전용 편집창 (js/ui/inspector-lobbybg.js)
-      host.append(el('h3', { class: 'insp-title', text: lobbyBg ? '대기 화면 배경' : (l.role === 'lobbyArt' ? '대기 화면 스탠딩' : typeName) + ' · ' + l.name }));
+      const lobbyBg = l.role === 'lobbyBg' || l.role === 'charBg'; // 대기 화면 배경은 전용 편집창 (js/ui/inspector-lobbybg.js)
+      host.append(el('h3', { class: 'insp-title', text: lobbyBg ? (l.role === 'charBg' ? '결과 화면 배경' : '대기 화면 배경') : (l.role === 'lobbyArt' ? '대기 화면 스탠딩' : typeName) + ' · ' + l.name }));
       const extra = l.type === 'text' ? [...textSecs(F, l), l.role ? null : GM.TypoEditor.convertSection(l)].filter(Boolean) // 대사/카드 이름은 연출 기능이 있어 변환 안 함
         : l.type === 'typo' ? GM.TypoEditor.layerSections(F, l)
-        : lobbyBg ? GM.InspectorLobbyBg.bgSections(F, l)
+        : lobbyBg ? (l.role === 'charBg' ? GM.InspectorLobbyBg.charBgSections() : GM.InspectorLobbyBg.bgSections(F, l))
         : l.type === 'char' ? [...GM.PanelChar.artSections(F, l), ...(l.role === 'lobbyArt' ? GM.InspectorLobbyBg.artSections() : [])] : l.type === 'card' ? GM.InspectorCard.sections(F, l)
         : l.type === 'stars' ? GM.InspectorCard.starSections(F, l)
         : l.type === 'button' ? GM.InspectorLobby.buttonSections(F, l) : [];

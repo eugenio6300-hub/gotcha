@@ -1,9 +1,11 @@
-/* 왼쪽 탭: 캐릭터 모드 - 성급, 테마, 스탠딩 위치/크기, 캐릭터 이름, 별 줄, 배치 프리셋 */
+/* 캐릭터 탭 (결과 화면): 성급 + 칸 전환(🎨 배경 / 🧍 캐릭터 / 🏷 이름·별·대사). 배경 칸은 js/ui/bg-editor.js */
 (function () {
   const GM = window.GM;
   const { el, pickFile } = GM.UI;
   const S = GM.State;
   const C = () => GM.Char;
+  const SUBS = [['bg', '🎨 배경'], ['art', '🧍 캐릭터'], ['text', '🏷 이름·별·대사']];
+  let sub = 'bg';
 
   function setGame(v) {
     S.gacha.game = v;
@@ -14,9 +16,6 @@
 
   function build() {
     const root = el('div', { class: 'panel' });
-    // 배경 효과 칸은 한 번만 만들고 다시 그릴 때 그대로 붙임 (js/ui/panel-fx.js)
-    const texBox = GM.PanelFx.texture(() => C().find('charBg'));
-    const frameBox = GM.PanelFx.frame(() => C().find('charBg'), () => C().find('charArt'));
     let ups = []; // 값 동기화 함수들 (캔버스에서 드래그할 때 숫자 갱신)
 
     /* 슬라이더 + 숫자 칸 한 줄 */
@@ -87,67 +86,68 @@
 
     function refresh() {
       ups = [];
-      const { w, h } = S.stage, nm = L('charName'), bg = L('charBg');
+      const { w, h } = S.stage, nm = L('charName');
       const starSel = el('select', {}, [3, 4, 5, 6].map((n) => el('option', { value: n, text: n + '성 (★' + n + ')' })));
       starSel.value = S.gacha.stars; starSel.addEventListener('change', () => { S.gacha.stars = +starSel.value; GM.Reveal.sync(true); GM.emit('structure'); GM.emit('time'); });
-      const nameIn = el('input', { type: 'text', value: nm.text || '' });
-      nameIn.addEventListener('input', () => { nm.text = nameIn.value; GM.Fonts.ensure(nm); GM.emit('render'); });
-      const color = (k) => { const i = el('input', { type: 'color', value: bg.bgFill ? bg.bgFill[k] : '#ffffff' }); i.addEventListener('input', () => { bg.bgFill = Object.assign({}, bg.bgFill, { [k]: i.value }); S.gacha.charTheme = 'custom'; GM.emit('render'); }); return i; };
+      const seg = el('div', { class: 'seg' }, SUBS.map(([k, t]) => el('button', { class: k === sub ? 'on' : '', text: t, onclick: () => { sub = k; refresh(); } })));
 
-      root.replaceChildren(...[
-        btn('▶ 처음부터 재생', () => { GM.Timeline.pause(); S.time = 0; GM.Timeline.play(); }, 'primary'),
-        el('label', { class: 'frow' }, el('span', { class: 'flabel', text: '성급' }), starSel),
+      /* 🎨 배경: 공용 배경 편집기 (js/ui/bg-editor.js) */
+      const bgPart = () => GM.BgEditor.nodes(ups, {
+        target: 'char', layer: () => C().find('charBg'), center: () => C().find('charArt'),
+        preset: (k) => C().applyTheme(k), onColor: () => { S.gacha.charTheme = 'custom'; },
+        presetHint: '테마 버튼은 배경색과 함께 캐릭터 이름·대사 글자 색도 바꿉니다.',
+      });
 
-        el('h4', { text: '테마 (배경 + 이름 표시 방식)' }),
-        el('div', { class: 'btnrow' }, Object.entries(C().THEMES).map(([k, t]) => btn((S.gacha.charTheme === k ? '✓ ' : '') + t.name, () => C().applyTheme(k)))),
-        el('label', { class: 'frow' }, el('span', { class: 'flabel', text: '배경 색 (위/아래)' }), el('div', { class: 'srow' }, color('c1'), color('c2'))),
+      /* 🧍 캐릭터: 스탠딩 / 배치 / 등장 연출 */
+      const artPart = () => [
         el('div', { class: 'btnrow' },
-          btn('배경 이미지', () => pickFile('image/*', async (f) => { GM.BgImage.apply('char', await GM.BgImage.addToLibrary(f)); })),
-          btn('내 배경에서 고르기·조정', () => { GM.PanelBg.setTarget('char'); document.querySelector('.tab[data-id=stage]').click(); }),
-          bg.art ? btn('배경 이미지 제거', () => { bg.art = null; GM.emit('structure'); GM.emit('render'); }) : null),
-
-        texBox, frameBox,
-
-        el('h4', { text: '배치 프리셋' }),
-        el('div', { class: 'btnrow' }, Object.entries(C().LAYOUTS).map(([k, t]) => btn(t.name, () => C().applyLayout(k)))),
-
-        el('h4', { text: '캐릭터 등장 연출' }),
-        (() => { const a = L('charArt'), s = el('select', {}, Object.entries(C().ENTRANCES).map(([k, e]) => el('option', { value: k, text: e.name })));
-          s.value = a.entrance || 'slideR'; s.addEventListener('change', () => C().setEntrance(a, s.value));
-          return el('label', { class: 'frow' }, el('span', { class: 'flabel', text: '등장 방식' }), s); })(),
-        slider('등장 시간(초)', () => L('charArt').dur, (v) => { L('charArt').dur = v; }, 0.2, 3, 0.05),
-        btn('▶ 등장 장면만 다시 보기', () => { GM.Timeline.pause(); S.time = Math.max(0, GM.Reveal.timing().cut - 0.1); GM.Timeline.play(); }),
-
-        el('h4', { text: '캐릭터 스탠딩' }),
-        el('div', { class: 'btnrow' },
-          btn('스탠딩 일러 올리기 (투명 PNG)', () => pickFile('image/*', async (f) => { const a = L('charArt'); a.ref = 'asset:' + (await GM.Assets.addFile(f)); GM.emit('structure'); GM.emit('render'); })),
+          btn(L('charArt').ref ? '교체 (투명 PNG)' : '+ 스탠딩 올리기 (투명 PNG)', () => pickFile('image/*', async (f) => { const a = L('charArt'); a.ref = 'asset:' + (await GM.Assets.addFile(f)); GM.emit('structure'); GM.emit('render'); }), L('charArt').ref ? 'sm' : ''),
           L('charArt').ref ? GM.Crop.button(() => L('charArt').ref, (r) => { L('charArt').ref = r; }) : null,
           L('charArt').ref ? btn('제거', () => { L('charArt').ref = null; GM.emit('structure'); GM.emit('render'); }) : null),
         slider('가로 위치', () => L('charArt').x, (v) => { L('charArt').x = v; }, 0, w),
         slider('세로 위치', () => L('charArt').y, (v) => { L('charArt').y = v; }, 0, h),
         slider('크기', () => L('charArt').scale, (v) => { L('charArt').scale = v; }, 0.1, 3, 0.01),
-        resetBtn(() => C().find('charArt')),
         el('label', { class: 'frow' }, el('span', { class: 'flabel', text: '좌우 반전' }),
           (() => { const c = el('input', { type: 'checkbox' }); c.checked = !!L('charArt').flip; c.addEventListener('change', () => { L('charArt').flip = c.checked; GM.emit('render'); }); return c; })()),
+        resetBtn(() => C().find('charArt')),
+        el('h4', { text: '배치 프리셋' }),
+        el('div', { class: 'btnrow' }, Object.entries(C().LAYOUTS).map(([k, t]) => btn(t.name, () => C().applyLayout(k)))),
+        el('h4', { text: '등장 연출' }),
+        (() => { const a = L('charArt'), s = el('select', {}, Object.entries(C().ENTRANCES).map(([k, e]) => el('option', { value: k, text: e.name })));
+          s.value = a.entrance || 'slideR'; s.addEventListener('change', () => C().setEntrance(a, s.value));
+          return el('label', { class: 'frow' }, el('span', { class: 'flabel', text: '등장 방식' }), s); })(),
+        slider('등장 시간(초)', () => L('charArt').dur, (v) => { L('charArt').dur = v; }, 0.2, 3, 0.05),
+        btn('▶ 등장 장면만 다시 보기', () => { GM.Timeline.pause(); S.time = Math.max(0, GM.Reveal.timing().cut - 0.1); GM.Timeline.play(); }),
+      ];
 
-        ...roleSection(),
+      /* 🏷 이름·별·대사 */
+      const textPart = () => {
+        const nameIn = el('input', { type: 'text', value: nm.text || '' });
+        nameIn.addEventListener('input', () => { nm.text = nameIn.value; GM.Fonts.ensure(nm); GM.emit('render'); });
+        return [
+          el('h4', { text: '캐릭터 이름' }),
+          el('label', { class: 'frow' }, el('span', { class: 'flabel', text: '이름' }), nameIn),
+          slider('가로 위치', () => nm.x, (v) => { nm.x = v; }, 0, w),
+          slider('세로 위치', () => nm.y, (v) => { nm.y = v; }, 0, h),
+          slider('글자 크기', () => nm.font && nm.font.size, (v) => { nm.font.size = v; }, 20, 300),
+          resetBtn(() => C().find('charName')),
+          ...roleSection(),
+          el('h4', { text: '별 줄' }),
+          slider('가로 위치', () => ST().x, (v) => { ST().x = v; }, 0, w),
+          slider('세로 위치', () => ST().y, (v) => { ST().y = v; }, 0, h),
+          slider('별 크기', () => ST().size, (v) => { ST().size = v; }, 20, 300),
+          slider('별 간격', () => ST().gap, (v) => { ST().gap = v; }, -60, 80),
+          resetBtn(() => C().charStars()),
+          ...lineSection(),
+          el('div', { class: 'hint', text: '폰트, 색, 외곽선, 그림자, 형광펜 배경 같은 세부 설정은 레이어 탭에서 "캐릭터 이름"/"캐릭터 대사"를 선택해 바꿉니다.' }),
+        ];
+      };
 
-        el('h4', { text: '캐릭터 이름' }),
-        el('label', { class: 'frow' }, el('span', { class: 'flabel', text: '이름' }), nameIn),
-        slider('가로 위치', () => nm.x, (v) => { nm.x = v; }, 0, w),
-        slider('세로 위치', () => nm.y, (v) => { nm.y = v; }, 0, h),
-        slider('글자 크기', () => nm.font && nm.font.size, (v) => { nm.font.size = v; }, 20, 300),
-        resetBtn(() => C().find('charName')),
-
-        ...lineSection(),
-
-        el('h4', { text: '별 줄' }),
-        slider('가로 위치', () => ST().x, (v) => { ST().x = v; }, 0, w),
-        slider('세로 위치', () => ST().y, (v) => { ST().y = v; }, 0, h),
-        slider('별 크기', () => ST().size, (v) => { ST().size = v; }, 20, 300),
-        slider('별 간격', () => ST().gap, (v) => { ST().gap = v; }, -60, 80),
-        resetBtn(() => C().charStars()),
-        el('div', { class: 'hint', text: '캔버스에서 캐릭터, 이름, 별을 직접 드래그해도 됩니다. 폰트, 색, 외곽선, 그림자, 형광펜 배경 같은 세부 설정은 레이어 탭에서 "캐릭터 이름"을 선택해 바꿉니다.' }),
+      root.replaceChildren(...[
+        btn('▶ 처음부터 재생', () => { GM.Timeline.pause(); S.time = 0; GM.Timeline.play(); }, 'primary'),
+        el('label', { class: 'frow' }, el('span', { class: 'flabel', text: '성급' }), starSel),
+        seg,
+        ...(sub === 'bg' ? bgPart() : sub === 'art' ? artPart() : textPart()),
       ].filter(Boolean));
       ups.forEach((u) => u());
     }
@@ -166,5 +166,6 @@
       el('div', { class: 'hint', text: '배경이 투명한 PNG를 권장합니다. 위치·크기는 위 "위치 / 변형"이나 캐릭터 탭에서 조정합니다.' }))];
   }
 
-  GM.PanelChar = { build, setGame, artSections };
+  const setSub = (k) => { sub = k; }; // 캔버스에서 누른 레이어에 맞는 칸으로
+  GM.PanelChar = { build, setGame, artSections, setSub };
 })();

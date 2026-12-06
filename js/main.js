@@ -47,6 +47,8 @@
   } };
   GM.on('canvas-select', () => {
     const sel = GM.Layers.selected();
+    const CHAR = { charBg: 'bg', charArt: 'art', charName: 'text', charLine: 'text' };
+    if (sel && GM.PanelLayers.isMobile() && CHAR[sel.role]) { GM.PanelChar.setSub(CHAR[sel.role]); show('char'); return; } // 모바일: 결과 화면 → 캐릭터 탭
     if (sel && GM.PanelLayers.isMobile() && (sel.role === 'lobbyBg' || sel.role === 'lobbyArt')) { GM.Tabs.show('lobby', sel.role === 'lobbyArt' ? 'art' : 'bg'); return; } // 모바일: 대기 화면 배경/스탠딩 → 대기 탭
     if (!GM.PanelLayers.isMobile() || !sel) return;
     tabs.find((t) => t.id === 'layers').panel.open();
