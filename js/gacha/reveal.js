@@ -33,6 +33,7 @@
      autoEnd: 카드 공개 시각 + 이 값에 사라짐 (대사 레이어는 전환 연출 시작 때 사라짐)
      phase 'lobby': 대기 화면이 끝날 때 사라짐 (대기 화면을 끄면 숨김) */
   function sync(setDuration) {
+    GM.Lobby.ensure();
     GM.Char.ensureLayers();
     GM.RoleIcon.ensureLayer();
     GM.Char.ensureLine();

@@ -17,10 +17,10 @@
     GM.Reveal.sync(true);
   }
 
-  /* 대기 화면 샘플: 배너 / 타이틀 / 보유 재화 / 뽑기 버튼 2개 */
+  /* 대기 화면 샘플: 배경 / 타이틀 / 보유 재화 / 뽑기 버튼 2개 */
   function lobbySample() {
     const lob = { phase: 'lobby', anim: 'none' };
-    const bg = GM.Layers.makeCard(Object.assign({ name: '배너 일러스트', role: 'lobbyBg', shine: false, placeholder: '대기 화면 배너 일러스트를 올려주세요' }, lob));
+    const bg = GM.Layers.makeCard(Object.assign({ name: '대기 화면 배경', role: 'lobbyBg', shine: false, placeholder: '' }, lob));
     delete bg.autoT;
     const title = GM.Layers.makeTypo(GM.TypoStore.sample().id, Object.assign({ name: '배너 타이틀', x: 560, y: 190, scale: 0.85 }, lob));
     const icon = GM.Layers.makeImage('slot:cur1', '보유 재화 아이콘', Object.assign({ x: 1530, y: 70, scale: 0.26 }, lob));
