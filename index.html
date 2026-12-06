@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>캐릭터 가챠메이커</title>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/panels.css">
-  <link rel="stylesheet" href="css/mobile.css">
-  <link rel="stylesheet" href="css/typo-editor.css">
-  <link rel="stylesheet" href="css/modal.css">
+  <link rel="stylesheet" href="css/base.css?v=1.5">
+  <link rel="stylesheet" href="css/panels.css?v=1.5">
+  <link rel="stylesheet" href="css/mobile.css?v=1.5">
+  <link rel="stylesheet" href="css/typo-editor.css?v=1.5">
+  <link rel="stylesheet" href="css/modal.css?v=1.5">
 </head>
 <body>
   <header id="top">
-    <h1>캐릭터 가챠메이커 <small>v1.0</small></h1>
+    <h1>캐릭터 가챠메이커 <small>v1.5</small></h1>
     <div class="spacer"></div>
     <button id="btn-help" class="btn">❓ 사용법</button>
     <button id="btn-typo" class="btn">✏️ 타이포 편집기</button>
@@ -36,74 +36,75 @@
   </main>
 
   <!-- core -->
-  <script src="js/core/state.js"></script>
-  <script src="js/core/db.js"></script>
-  <script src="js/core/assets.js"></script>
-  <script src="js/core/layers.js"></script>
-  <script src="js/core/timeline.js"></script>
-  <script src="js/core/bgimage.js"></script>
-  <script src="js/core/renderer.js"></script>
-  <script src="js/core/stage.js"></script>
-  <script src="js/core/store.js"></script>
+  <script src="js/core/guard.js?v=1.5"></script>
+  <script src="js/core/state.js?v=1.5"></script>
+  <script src="js/core/db.js?v=1.5"></script>
+  <script src="js/core/assets.js?v=1.5"></script>
+  <script src="js/core/layers.js?v=1.5"></script>
+  <script src="js/core/timeline.js?v=1.5"></script>
+  <script src="js/core/bgimage.js?v=1.5"></script>
+  <script src="js/core/renderer.js?v=1.5"></script>
+  <script src="js/core/stage.js?v=1.5"></script>
+  <script src="js/core/store.js?v=1.5"></script>
   <!-- assets / typography -->
-  <script src="js/assets/icons.js"></script>
-  <script src="js/assets/iconpack-data.js"></script>
-  <script src="js/assets/iconpack.js"></script>
-  <script src="js/assets/role-icons-data.js"></script>
-  <script src="js/assets/role-icons-data2.js"></script>
-  <script src="js/assets/textures-data.js"></script>
-  <script src="js/typo/font-list.js"></script>
-  <script src="js/typo/fonts.js"></script>
-  <script src="js/typo/typo.js"></script>
-  <script src="js/typo/typo-store.js"></script>
+  <script src="js/assets/icons.js?v=1.5"></script>
+  <script src="js/assets/iconpack-data.js?v=1.5"></script>
+  <script src="js/assets/iconpack.js?v=1.5"></script>
+  <script src="js/assets/role-icons-data.js?v=1.5"></script>
+  <script src="js/assets/role-icons-data2.js?v=1.5"></script>
+  <script src="js/assets/textures-data.js?v=1.5"></script>
+  <script src="js/typo/font-list.js?v=1.5"></script>
+  <script src="js/typo/fonts.js?v=1.5"></script>
+  <script src="js/typo/typo.js?v=1.5"></script>
+  <script src="js/typo/typo-store.js?v=1.5"></script>
   <!-- gacha (카드 모드) -->
-  <script src="js/gacha/rarity.js"></script>
-  <script src="js/gacha/bgfx.js"></script>
-  <script src="js/gacha/card.js"></script>
-  <script src="js/gacha/starrow.js"></script>
-  <script src="js/gacha/button.js"></script>
-  <script src="js/gacha/char.js"></script>
-  <script src="js/gacha/roleicon.js"></script>
-  <script src="js/gacha/lobby.js"></script>
-  <script src="js/gacha/themes.js"></script>
-  <script src="js/gacha/reveal.js"></script>
+  <script src="js/gacha/rarity.js?v=1.5"></script>
+  <script src="js/gacha/bgfx.js?v=1.5"></script>
+  <script src="js/gacha/card.js?v=1.5"></script>
+  <script src="js/gacha/starrow.js?v=1.5"></script>
+  <script src="js/gacha/button.js?v=1.5"></script>
+  <script src="js/gacha/char.js?v=1.5"></script>
+  <script src="js/gacha/roleicon.js?v=1.5"></script>
+  <script src="js/gacha/lobby.js?v=1.5"></script>
+  <script src="js/gacha/themes.js?v=1.5"></script>
+  <script src="js/gacha/reveal.js?v=1.5"></script>
   <!-- 가챠 연출 5종 (순서 = 선택 목록 순서) -->
-  <script src="js/gacha/fx/flash.js"></script>
-  <script src="js/gacha/fx/meteor.js"></script>
-  <script src="js/gacha/fx/rays.js"></script>
-  <script src="js/gacha/fx/slash.js"></script>
-  <script src="js/gacha/fx/iris.js"></script>
+  <script src="js/gacha/fx/flash.js?v=1.5"></script>
+  <script src="js/gacha/fx/meteor.js?v=1.5"></script>
+  <script src="js/gacha/fx/rays.js?v=1.5"></script>
+  <script src="js/gacha/fx/slash.js?v=1.5"></script>
+  <script src="js/gacha/fx/iris.js?v=1.5"></script>
   <!-- export -->
-  <script src="js/export/png.js"></script>
-  <script src="js/export/gif-encoder.js"></script>
+  <script src="js/export/png.js?v=1.5"></script>
+  <script src="js/export/gif-encoder.js?v=1.5"></script>
   <!-- ui -->
-  <script src="js/ui/dom.js"></script>
-  <script src="js/ui/panel-card.js"></script>
-  <script src="js/ui/inspector-card.js"></script>
-  <script src="js/ui/panel-lobby.js"></script>
-  <script src="js/ui/panel-lobby-bg.js"></script>
-  <script src="js/ui/panel-lobby-art.js"></script>
-  <script src="js/ui/panel-char.js"></script>
-  <script src="js/ui/inspector-lobby.js"></script>
-  <script src="js/ui/inspector-lobbybg.js"></script>
-  <script src="js/ui/panel-layers.js"></script>
-  <script src="js/ui/panel-slots.js"></script>
-  <script src="js/ui/panel-fx.js"></script>
-  <script src="js/ui/panel-bg.js"></script>
-  <script src="js/ui/panel-theme.js"></script>
-  <script src="js/ui/panel-stage.js"></script>
-  <script src="js/ui/inspector.js"></script>
-  <script src="js/ui/timeline-bar.js"></script>
+  <script src="js/ui/dom.js?v=1.5"></script>
+  <script src="js/ui/panel-card.js?v=1.5"></script>
+  <script src="js/ui/inspector-card.js?v=1.5"></script>
+  <script src="js/ui/panel-lobby.js?v=1.5"></script>
+  <script src="js/ui/panel-lobby-bg.js?v=1.5"></script>
+  <script src="js/ui/panel-lobby-art.js?v=1.5"></script>
+  <script src="js/ui/panel-char.js?v=1.5"></script>
+  <script src="js/ui/inspector-lobby.js?v=1.5"></script>
+  <script src="js/ui/inspector-lobbybg.js?v=1.5"></script>
+  <script src="js/ui/panel-layers.js?v=1.5"></script>
+  <script src="js/ui/panel-slots.js?v=1.5"></script>
+  <script src="js/ui/panel-fx.js?v=1.5"></script>
+  <script src="js/ui/panel-bg.js?v=1.5"></script>
+  <script src="js/ui/panel-theme.js?v=1.5"></script>
+  <script src="js/ui/panel-stage.js?v=1.5"></script>
+  <script src="js/ui/inspector.js?v=1.5"></script>
+  <script src="js/ui/timeline-bar.js?v=1.5"></script>
   <!-- 타이포그래피 편집기 -->
-  <script src="js/typo/typo-canvas.js"></script>
-  <script src="js/typo/typo-editor.js"></script>
-  <script src="js/typo/typo-inspector.js"></script>
+  <script src="js/typo/typo-canvas.js?v=1.5"></script>
+  <script src="js/typo/typo-editor.js?v=1.5"></script>
+  <script src="js/typo/typo-inspector.js?v=1.5"></script>
   <!-- 팝업: 사용법 -->
-  <script src="js/ui/modal.js"></script>
-  <script src="js/ui/crop.js"></script>
-  <script src="js/ui/help-data.js"></script>
-  <script src="js/ui/help.js"></script>
-  <script src="js/export/gif.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/ui/modal.js?v=1.5"></script>
+  <script src="js/ui/crop.js?v=1.5"></script>
+  <script src="js/ui/help-data.js?v=1.5"></script>
+  <script src="js/ui/help.js?v=1.5"></script>
+  <script src="js/export/gif.js?v=1.5"></script>
+  <script src="js/main.js?v=1.5"></script>
 </body>
 </html>

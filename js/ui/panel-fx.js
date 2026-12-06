@@ -96,5 +96,5 @@
     return box;
   }
 
-  GM.PanelFx = { texture, frame };
+  GM.PanelFx = { texture, frame, slider };
 })();

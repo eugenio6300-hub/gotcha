@@ -7,13 +7,21 @@
 
   GM.Stage.init($('stage'), $('stagewrap'));
 
+  /* 탭 하나가 고장 나도(파일이 예전 버전으로 섞였을 때 등) 나머지는 동작하게 따로따로 만듦 */
+  const make = (id, label, mod, file) => {
+    try { return { id, label, panel: GM[mod].build() }; } catch (e) {
+      GM.Guard.report(file, e);
+      const root = GM.UI.el('div', { class: 'panel' }, GM.UI.el('div', { class: 'hint', text: '이 탭을 불러오지 못했습니다: ' + file + ' 파일을 다시 올리고 새로고침해 주세요.' }));
+      return { id, label, panel: { root, refresh() {} } };
+    }
+  };
   const tabs = [
-    { id: 'char', label: '캐릭터', panel: GM.PanelChar.build() },
-    { id: 'lobby', label: '대기', panel: GM.PanelLobby.build() },
-    { id: 'card', label: '연출', panel: GM.PanelCard.build() },
-    { id: 'layers', label: '레이어', panel: GM.PanelLayers.build() },
-    { id: 'slots', label: '아이콘', panel: GM.PanelSlots.build() },
-    { id: 'stage', label: '화면', panel: GM.PanelStage.build() },
+    make('char', '캐릭터', 'PanelChar', 'js/ui/panel-char.js'),
+    make('lobby', '대기', 'PanelLobby', 'js/ui/panel-lobby.js'),
+    make('card', '연출', 'PanelCard', 'js/ui/panel-card.js'),
+    make('layers', '레이어', 'PanelLayers', 'js/ui/panel-layers.js'),
+    make('slots', '아이콘', 'PanelSlots', 'js/ui/panel-slots.js'),
+    make('stage', '화면', 'PanelStage', 'js/ui/panel-stage.js'),
   ];
   const nav = $('tabs'), body = $('tabbody');
   let show = function (id) {
@@ -46,8 +54,8 @@
     GM.PanelLayers.scrollToOpen();
   });
 
-  GM.Inspector.build($('inspector'));
-  GM.TimelineBar.build($('timeline'));
+  GM.Guard.run('js/ui/inspector.js', () => GM.Inspector.build($('inspector')));
+  GM.Guard.run('js/ui/timeline-bar.js', () => GM.TimelineBar.build($('timeline')));
 
   $('btn-png').addEventListener('click', () => GM.Export.png());
   $('btn-help').addEventListener('click', () => GM.Help.open());
