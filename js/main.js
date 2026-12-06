@@ -9,6 +9,7 @@
 
   const tabs = [
     { id: 'char', label: '캐릭터', panel: GM.PanelChar.build() },
+    { id: 'lobby', label: '대기', panel: GM.PanelLobby.build() },
     { id: 'card', label: '연출', panel: GM.PanelCard.build() },
     { id: 'layers', label: '레이어', panel: GM.PanelLayers.build() },
     { id: 'slots', label: '아이콘', panel: GM.PanelSlots.build() },
@@ -30,8 +31,16 @@
   let current = 'char';
   const showRaw = show;
   show = (id) => { current = id; showRaw(id); };
+  /* 다른 곳에서 탭 이동 (sub: 대기 탭의 칸) + 모바일은 캔버스 바로 아래로 스크롤 */
+  GM.Tabs = { show: (id, sub) => {
+    if (id === 'lobby' && sub) GM.PanelLobby.setSub(sub);
+    show(id);
+    if (GM.PanelLayers.isMobile()) requestAnimationFrame(() => window.scrollBy({ top: nav.getBoundingClientRect().top - $('center').getBoundingClientRect().bottom - 2, behavior: 'smooth' }));
+  } };
   GM.on('canvas-select', () => {
-    if (!GM.PanelLayers.isMobile() || !GM.Layers.selected()) return;
+    const sel = GM.Layers.selected();
+    if (sel && GM.PanelLayers.isMobile() && (sel.role === 'lobbyBg' || sel.role === 'lobbyArt')) { GM.Tabs.show('lobby', sel.role === 'lobbyArt' ? 'art' : 'bg'); return; } // 모바일: 대기 화면 배경/스탠딩 → 대기 탭
+    if (!GM.PanelLayers.isMobile() || !sel) return;
     tabs.find((t) => t.id === 'layers').panel.open();
     if (current !== 'layers') show('layers'); else tabs.find((t) => t.id === 'layers').panel.refresh();
     GM.PanelLayers.scrollToOpen();

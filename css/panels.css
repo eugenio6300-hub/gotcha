@@ -76,3 +76,14 @@
 .texthumb small { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 10.5px; padding: 1px 0; }
 .texthumb.on { border-color: var(--accent2); }
 .texthumb.add span { font-size: 20px; }
+
+/* 대기 탭 */
+.seg { display: flex; gap: 4px; background: var(--panel2); padding: 4px; border-radius: 10px; }
+.seg button { flex: 1; min-height: 40px; background: none; border: 0; border-radius: 8px; color: var(--dim); font: inherit; font-weight: 600; cursor: pointer; }
+.seg button.on { background: var(--accent); color: #fff; }
+.lbody { display: flex; flex-direction: column; gap: 8px; }
+.chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.chip { position: relative; aspect-ratio: 1; min-height: 44px; border: 2px solid var(--line); border-radius: 10px; cursor: pointer; padding: 0; }
+.chip small { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.artprev { display: flex; justify-content: center; padding: 8px; background: repeating-conic-gradient(#2a2c3a 0 25%, #1c1e29 0 50%) 0 0 / 16px 16px; border-radius: 8px; }
+.artprev img { max-height: 120px; max-width: 100%; object-fit: contain; }
